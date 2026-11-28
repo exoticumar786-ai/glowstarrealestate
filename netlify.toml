@@ -1,0 +1,14 @@
+[build]
+  command = '''
+markdown_deps=$(mktemp -d) || exit 1
+trap 'rm -r -- "$markdown_deps"' EXIT
+python3 -m pip install --disable-pip-version-check --target "$markdown_deps" -r requirements.txt &&
+mkdir -p dist && {
+  printf '%s\n' '<!doctype html>' '<html lang="en">' '<head>' \
+    '<meta charset="utf-8">' '<meta name="viewport" content="width=device-width, initial-scale=1">' \
+    '<title>Glowstar Real Estate</title>' '</head>' '<body>' '<main>' &&
+  PYTHONPATH="$markdown_deps" python3 -m markdown --encoding utf-8 --output_format html README.md &&
+  printf '\n%s\n' '</main>' '</body>' '</html>'
+} > dist/index.html
+'''
+  publish = "dist"
